@@ -1,28 +1,30 @@
-water_levels = [2.1, 2.2, 2.0, 2.3, 2.1, 2.2, 8.5, 2.0]
+#identifies unusually high or low water-level measurements using standard deviation and Z-scores
 
-average = water_levels.sum / water_levels.size
+class AnomalyDetector
+    def self.detect(readings)
+        return "Not enough data" if readings.size < 2
 
-puts "Average water levels: #{average.round(2)}"
+        average = readings.sum.to_f / readings.size
 
-squared_differences = []
+        squared_difference = []
 
-water_levels.each do |level|
-    difference = level - average
-    squared_difference = difference ** 2
-    squared_differences << squared_difference
-end
+        readings.each do |reading|
+            difference = reading - average
+            squared_difference << difference ** 2
+        end
 
-variance = squared_differences.sum / water_levels.length
-standard_deviation = Math.sqrt(variance)
+        variance = squared_difference.sum / readings.size
+        standard_deviation = Math.sqrt(variance)
 
-puts "Standard deviation: #{standard_deviation.round(2)}"
-
-water_levels.each do |level|
-    z_score = (level - average) / standard_deviation
-
-    if z_score.abs > 2
-        puts "Anomaly detected: Water level #{level} has a z-score of #{z_score.round(2)}"
-    else
-        puts "Water level #{level} is normal with a z-score of #{z_score.round(2)}"
+        return "No variation in readings" if standard_deviation == 0
+        readings.each do |reading|
+            z_score = (reading - average) / standard_deviation
+            
+            if z_score.abs > 2
+                puts "Anomaly detected: #{reading}m (Z-scores: #{z_score.round(2)})"
+            else
+                puts "Normal reading: #{reading}m"
+            end
+        end
     end
 end
